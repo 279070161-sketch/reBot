@@ -2419,6 +2419,15 @@ function setupSimulatorExperience() {
   const openFull = document.getElementById('sim-open-full');
   const reset = document.getElementById('sim-reset-scene');
   const picker = document.getElementById('sim-scene-picker');
+  const sceneRow = picker.closest('.sim-scene-row');
+  const card = frame.closest('.sim-experience-card');
+  const actions = reset.parentElement;
+  const phone = window.matchMedia('(max-width: 600px), (pointer: coarse) and (max-width: 1024px)');
+  function positionScenePicker() {
+    (phone.matches ? card : actions).prepend(sceneRow);
+  }
+  positionScenePicker();
+  phone.addEventListener('change', positionScenePicker);
   const simulator = new URL(frame.src);
   function sceneUrl(variant) {
     const current = new URL(simulator);
@@ -2438,6 +2447,7 @@ function setupSimulatorExperience() {
     picker.value = Array.from(picker.options).some(option => option.value === event.data.variant)
       ? event.data.variant : '';
     frame.dataset.connected = "true";
+    card.classList.toggle('has-mobile-controls', event.data.mobile === true);
     if (window.currentLang) {
       frame.contentWindow.postMessage({ type: 'CHANGE_LANG', lang: window.currentLang }, simulator.origin);
     }
