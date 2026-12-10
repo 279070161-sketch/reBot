@@ -1830,6 +1830,12 @@
       transition: background-color 0.22s ease, color 0.22s ease;
       gap: 0.75rem;
     }
+    #sim-reset-scene {
+      width: 100%;
+      border: 0;
+      cursor: pointer;
+      text-align: left;
+    }
     .sim-swiss-footer-primary:hover {
       background: #F4FBF0;
       color: var(--nv-green) !important;
@@ -5401,7 +5407,7 @@
                 <div style="width: 42px; height: 42px; border: 3px solid rgba(141, 195, 31, 0.2); border-top-color: var(--nv-green); border-radius: 50%; animation: simSpin 1s linear infinite;"></div>
                 <span>INITIALIZING MUJOCO 3D PHYSICS...</span>
               </div>
-              <iframe id="sim-mujoco-iframe" src="./sim_web/index.html" onload="const p=document.getElementById('sim-iframe-placeholder'); if(p) p.style.opacity='0';" style="width: 100%; height: 100%; border: none; outline: none; background: #0F172A;" title="reBot Arm MuJoCo WASM Physics Simulation" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+              <iframe id="sim-mujoco-iframe" src="https://yang-ci.github.io/reBot_RS_Sim/" loading="lazy" onload="const p=document.getElementById('sim-iframe-placeholder'); if(p) p.style.opacity='0';" style="width: 100%; height: 100%; border: none; outline: none; background: #0F172A;" title="reBot Arm MuJoCo WASM Physics Simulation" allowfullscreen></iframe>
             </div>
           </div>
 
@@ -5410,7 +5416,7 @@
             <div class="sim-swiss-copy">
               <h3 class="sim-content-title" data-i18n="sim_card_title">MuJoCo 3D Simulation</h3>
               <p class="sim-content-desc" data-i18n="sim_card_desc">
-                Watch reBot Arm B601-RS digital twin executing real-time 3D physics trajectories, pick-and-place tasks, and multi-camera perception.
+                Select an arm, dual-arm, AGV or ping-pong scene in the simulator.
               </p>
             </div>
 
@@ -5448,9 +5454,17 @@
 
             <!-- Swiss Action Footer Rows -->
             <div class="sim-cta-row">
-              <a href="https://yang-ci.github.io/Rebot_Arm_AGV/" target="_blank" rel="noopener noreferrer" class="sim-swiss-footer-primary">
+              <a id="sim-open-full" href="https://yang-ci.github.io/reBot_RS_Sim/" target="_blank" rel="noopener noreferrer" class="sim-swiss-footer-primary">
                 <span data-i18n="sim_btn">Open Full Web Simulator</span>
                 <span class="swiss-footer-arrow"><i class="fas fa-external-link-alt"></i></span>
+              </a>
+              <button type="button" id="sim-reset-scene" class="sim-swiss-footer-primary">
+                <span data-i18n="sim_reset_scene">Reset current scene</span>
+                <span class="swiss-footer-arrow" aria-hidden="true"><i class="fas fa-undo"></i></span>
+              </button>
+              <a href="https://github.com/Yang-Ci/reBot_RS_Sim" target="_blank" rel="noopener noreferrer" class="sim-swiss-footer-primary">
+                <span data-i18n="sim_repository">Simulator repository</span>
+                <span class="swiss-footer-arrow" aria-hidden="true"><i class="fab fa-github"></i></span>
               </a>
               <a href="javascript:void(0)" class="sim-swiss-footer-secondary" title="Try Real Robot - Coming Soon">
                 <span data-i18n="sim_real_btn">Try Real Robot (Coming Soon)</span>
@@ -6934,7 +6948,7 @@
   <script src="js/lib/STLLoader.js"></script>
 
   <!-- Main JavaScript File with Cache-Buster v123 (Add Hero Learn More button with language-based Bazaar/Taobao redirect) -->
-  <script src="js/app.js?v=20261123_v153" defer></script>
+  <script src="js/app.js?v=20261210_multiscene" defer></script>
   <script>
 
     function toggleFaq(id) {

@@ -140,7 +140,7 @@ const i18nDict = {
     sim_topbar_left: "INTERACTIVE 3D SANDBOX",
     sim_topbar_right: "DIGITAL TWIN SPECS",
     sim_card_title: "MuJoCo 3D Simulation",
-    sim_card_desc: "Watch reBot Arm B601-RS digital twin executing real-time 3D physics trajectories, pick-and-place tasks, and multi-camera perception.",
+    sim_card_desc: "Select an arm, dual-arm, AGV or ping-pong scene in the simulator.",
     sim_feat1_title: "100Hz Physics",
     sim_feat1_desc: "Real-time MuJoCo dynamics solver",
     sim_feat2_title: "Auto Trajectory",
@@ -150,6 +150,8 @@ const i18nDict = {
     sim_feat4_title: "Sim-to-Real",
     sim_feat4_desc: "1:1 Kinematic model to hardware",
     sim_btn: "Open Full Web Simulator",
+    sim_reset_scene: "Reset current scene",
+    sim_repository: "Simulator repository",
     sim_real_btn: "Try Real Robot (Coming Soon)",
 
     // SenseCraft Robotics
@@ -486,7 +488,7 @@ const i18nDict = {
     sim_topbar_left: "交互式 3D 物理沙盒",
     sim_topbar_right: "数字孪生技术规格",
     sim_card_title: "MuJoCo 3D 仿真与遥操作",
-    sim_card_desc: "实时体验 reBot Arm B601-RS 数字孪生体在 3D 物理环境中的轨迹规划、抓取堆叠与多视角感知。",
+    sim_card_desc: "使用窗口内的场景菜单，体验单臂、双臂、AGV 或颠乒乓球仿真。",
     sim_feat1_title: "100Hz 物理引擎",
     sim_feat1_desc: "实时 MuJoCo 动力学求解器",
     sim_feat2_title: "自动轨迹规划",
@@ -496,6 +498,8 @@ const i18nDict = {
     sim_feat4_title: "Sim-to-Real 映射",
     sim_feat4_desc: "1:1 仿真模型与真实硬件映射",
     sim_btn: "打开完整网页仿真器",
+    sim_reset_scene: "复位当前场景",
+    sim_repository: "仿真器代码仓库",
     sim_real_btn: "在线试用真机（即将上线）",
 
     // SenseCraft Robotics
@@ -940,6 +944,7 @@ function initNewsFeed() {
 }
 
 function initApp() {
+  setupSimulatorExperience();
   setupLanguageSelector();
   setupNavLinks();
   setupMobileMenu();
@@ -961,7 +966,6 @@ function initApp() {
   const deferredInits = () => {
     setupNeuralParticleCanvas();
     initSmartBuyButton();
-    initLazySimIframe();
     initSimJengaArmAnimation();
     initNewsFeed();
   };
@@ -1087,8 +1091,8 @@ function setupLanguageSelector() {
     });
 
     const simIframe = document.getElementById('sim-mujoco-iframe');
-    if (simIframe && simIframe.contentWindow) {
-      simIframe.contentWindow.postMessage({ type: 'CHANGE_LANG', lang: lang }, '*');
+    if (simIframe?.dataset.connected) {
+      simIframe.contentWindow.postMessage({ type: 'CHANGE_LANG', lang }, new URL(simIframe.src).origin);
     }
   }
 }
@@ -2398,34 +2402,29 @@ function initSimJengaArmAnimation() {
   animatePhysicsSimulation();
 }
 
-/**
- * Lazy load MuJoCo WASM Simulation iframe when scrolled into viewport
- */
-function initLazySimIframe() {
-  const iframe = document.getElementById('sim-mujoco-iframe');
-  if (!iframe || !iframe.dataset.src) return;
-
-  const loadIframe = () => {
-    if (iframe.dataset.src) {
-      iframe.src = iframe.dataset.src;
-      delete iframe.dataset.src;
+function setupSimulatorExperience() {
+  const frame = document.getElementById('sim-mujoco-iframe');
+  const openFull = document.getElementById('sim-open-full');
+  const reset = document.getElementById('sim-reset-scene');
+  const simulator = new URL(frame.src);
+  window.addEventListener('message', event => {
+    if (event.origin !== simulator.origin || event.source !== frame.contentWindow) return;
+    if (event.data?.type !== 'rebot:scene' || typeof event.data.variant !== 'string') return;
+    const current = new URL(simulator);
+    current.searchParams.set('variant', event.data.variant);
+    openFull.href = current.href;
+    frame.dataset.connected = "true";
+    if (window.currentLang) {
+      frame.contentWindow.postMessage({ type: 'CHANGE_LANG', lang: window.currentLang }, simulator.origin);
     }
-  };
-
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver((entries, obs) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          loadIframe();
-          obs.unobserve(entry.target);
-        }
-      });
-    }, { rootMargin: '300px 0px' });
-
-    observer.observe(iframe);
-  } else {
-    loadIframe();
-  }
+  });
+  reset.addEventListener('click', () => {
+    if (frame.dataset.connected) {
+      frame.contentWindow.postMessage({ type: 'rebot:reset' }, simulator.origin);
+    } else {
+      frame.src = openFull.href;
+    }
+  });
 }
 
 /**
@@ -2668,49 +2667,7 @@ function switchScenarioItem(index) {
 
 window.switchScenarioItem = switchScenarioItem;
 
-/**
- * Lazy Load MuJoCo Simulation iframe when user scrolls near #sim-to-real section
- */
-function initSimIframeLazyLoad() {
-  const iframe = document.getElementById('sim-mujoco-iframe');
-  const placeholder = document.getElementById('sim-iframe-placeholder');
-  const section = document.getElementById('sim-to-real') || iframe;
 
-  if (!iframe) return;
-
-  function loadIframe() {
-    if (iframe.dataset.src) {
-      iframe.src = iframe.dataset.src;
-      delete iframe.dataset.src;
-      iframe.addEventListener('load', () => {
-        if (placeholder) {
-          placeholder.style.opacity = '0';
-          setTimeout(() => { placeholder.style.display = 'none'; }, 450);
-        }
-      });
-    }
-  }
-
-  if ('IntersectionObserver' in window && section) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          loadIframe();
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { rootMargin: '300px 0px' });
-    observer.observe(section);
-  } else {
-    loadIframe();
-  }
-}
-
-if (document.readyState === 'complete') {
-  initSimIframeLazyLoad();
-} else {
-  document.addEventListener('DOMContentLoaded', initSimIframeLazyLoad);
-}
 
 /**
  * Key Specifications Strip Odometer Digit-Rolling Animation
