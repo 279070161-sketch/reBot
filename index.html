@@ -1836,6 +1836,21 @@
       cursor: pointer;
       text-align: left;
     }
+    .sim-scene-row select {
+      max-width: 65%;
+      min-height: 32px;
+      padding: 0.2rem 0.4rem;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      background: #F8FAFC;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    .sim-scene-row select:focus-visible {
+      outline: 2px solid var(--nv-green);
+      outline-offset: 2px;
+    }
     .sim-swiss-footer-primary:hover {
       background: #F4FBF0;
       color: var(--nv-green) !important;
@@ -5416,7 +5431,7 @@
             <div class="sim-swiss-copy">
               <h3 class="sim-content-title" data-i18n="sim_card_title">MuJoCo 3D Simulation</h3>
               <p class="sim-content-desc" data-i18n="sim_card_desc">
-                Select an arm, dual-arm, AGV or ping-pong scene in the simulator.
+                Choose a scene to try in the experience window.
               </p>
             </div>
 
@@ -5454,6 +5469,16 @@
 
             <!-- Swiss Action Footer Rows -->
             <div class="sim-cta-row">
+              <label class="sim-swiss-footer-primary sim-scene-row" for="sim-scene-picker">
+                <span data-i18n="sim_switch_scene">Switch scene</span>
+                <select id="sim-scene-picker">
+                  <option value="pingpong" data-i18n="sim_scene_pingpong" selected>Ping-pong bounce</option>
+                  <option value="dual" data-i18n="sim_scene_dual">Dual arms</option>
+                  <option value="rail-tea" data-i18n="sim_scene_rail">Rail tea pouring</option>
+                  <option value="stack" data-i18n="sim_scene_stack">Block stacking</option>
+                  <option value="" hidden data-i18n="sim_scene_other">Other scene</option>
+                </select>
+              </label>
               <a id="sim-open-full" href="https://yang-ci.github.io/reBot_RS_Sim/?variant=pingpong" target="_blank" rel="noopener noreferrer" class="sim-swiss-footer-primary">
                 <span data-i18n="sim_btn">Open Full Web Simulator</span>
                 <span class="swiss-footer-arrow"><i class="fas fa-external-link-alt"></i></span>
@@ -6948,7 +6973,7 @@
   <script src="js/lib/STLLoader.js"></script>
 
   <!-- Main JavaScript File with Cache-Buster v123 (Add Hero Learn More button with language-based Bazaar/Taobao redirect) -->
-  <script src="js/app.js?v=20261210_multiscene" defer></script>
+  <script src="js/app.js?v=20261210_scene_picker" defer></script>
   <script>
 
     function toggleFaq(id) {

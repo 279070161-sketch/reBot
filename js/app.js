@@ -140,7 +140,7 @@ const i18nDict = {
     sim_topbar_left: "INTERACTIVE 3D SANDBOX",
     sim_topbar_right: "DIGITAL TWIN SPECS",
     sim_card_title: "MuJoCo 3D Simulation",
-    sim_card_desc: "Select an arm, dual-arm, AGV or ping-pong scene in the simulator.",
+    sim_card_desc: "Choose a scene to try in the experience window.",
     sim_feat1_title: "100Hz Physics",
     sim_feat1_desc: "Real-time MuJoCo dynamics solver",
     sim_feat2_title: "Auto Trajectory",
@@ -150,6 +150,12 @@ const i18nDict = {
     sim_feat4_title: "Sim-to-Real",
     sim_feat4_desc: "1:1 Kinematic model to hardware",
     sim_btn: "Open Full Web Simulator",
+    sim_switch_scene: "Switch scene",
+    sim_scene_pingpong: "Ping-pong bounce",
+    sim_scene_dual: "Dual arms",
+    sim_scene_rail: "Rail tea pouring",
+    sim_scene_stack: "Block stacking",
+    sim_scene_other: "Other scene",
     sim_reset_scene: "Reset current scene",
     sim_repository: "Simulator repository",
     sim_real_btn: "Try Real Robot (Coming Soon)",
@@ -488,7 +494,7 @@ const i18nDict = {
     sim_topbar_left: "交互式 3D 物理沙盒",
     sim_topbar_right: "数字孪生技术规格",
     sim_card_title: "MuJoCo 3D 仿真与遥操作",
-    sim_card_desc: "使用窗口内的场景菜单，体验单臂、双臂、AGV 或颠乒乓球仿真。",
+    sim_card_desc: "选择场景，即可在体验窗口中操作。",
     sim_feat1_title: "100Hz 物理引擎",
     sim_feat1_desc: "实时 MuJoCo 动力学求解器",
     sim_feat2_title: "自动轨迹规划",
@@ -498,6 +504,12 @@ const i18nDict = {
     sim_feat4_title: "Sim-to-Real 映射",
     sim_feat4_desc: "1:1 仿真模型与真实硬件映射",
     sim_btn: "打开完整网页仿真器",
+    sim_switch_scene: "切换场景",
+    sim_scene_pingpong: "颠球",
+    sim_scene_dual: "双臂",
+    sim_scene_rail: "轨道倒茶",
+    sim_scene_stack: "叠叠乐",
+    sim_scene_other: "其他场景",
     sim_reset_scene: "复位当前场景",
     sim_repository: "仿真器代码仓库",
     sim_real_btn: "在线试用真机（即将上线）",
@@ -2406,13 +2418,25 @@ function setupSimulatorExperience() {
   const frame = document.getElementById('sim-mujoco-iframe');
   const openFull = document.getElementById('sim-open-full');
   const reset = document.getElementById('sim-reset-scene');
+  const picker = document.getElementById('sim-scene-picker');
   const simulator = new URL(frame.src);
+  function sceneUrl(variant) {
+    const current = new URL(simulator);
+    current.searchParams.set('variant', variant);
+    return current.href;
+  }
+  picker.addEventListener('change', () => {
+    if (!picker.value) return;
+    delete frame.dataset.connected;
+    openFull.href = sceneUrl(picker.value);
+    frame.src = openFull.href;
+  });
   window.addEventListener('message', event => {
     if (event.origin !== simulator.origin || event.source !== frame.contentWindow) return;
     if (event.data?.type !== 'rebot:scene' || typeof event.data.variant !== 'string') return;
-    const current = new URL(simulator);
-    current.searchParams.set('variant', event.data.variant);
-    openFull.href = current.href;
+    openFull.href = sceneUrl(event.data.variant);
+    picker.value = Array.from(picker.options).some(option => option.value === event.data.variant)
+      ? event.data.variant : '';
     frame.dataset.connected = "true";
     if (window.currentLang) {
       frame.contentWindow.postMessage({ type: 'CHANGE_LANG', lang: window.currentLang }, simulator.origin);
