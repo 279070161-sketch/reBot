@@ -965,7 +965,6 @@ function initApp() {
   setup3DCardSpotlight();
   setupScrollAndEntranceAnimations();
   initDliCardAsciiBg();
-  initHeroVideoBackground();
   initVideoViewportController();
   initSqueezeCarousel();
   initHeroSpecsCounter();
@@ -1469,6 +1468,7 @@ function setupNeuralParticleCanvas() {
     }
   }
 
+  let frameId;
   function animate() {
     ctx.clearRect(0, 0, width, height);
 
@@ -1478,11 +1478,21 @@ function setupNeuralParticleCanvas() {
     });
 
     connectParticles();
-    requestAnimationFrame(animate);
+    frameId = requestAnimationFrame(animate);
+  }
+
+  const hero = document.getElementById('hero-bg-video');
+  function updateAnimation() {
+    cancelAnimationFrame(frameId);
+    // The opaque hero covers this decorative background during playback.
+    if (!document.hidden && (!hero || hero.paused)) animate();
   }
 
   initParticles();
-  animate();
+  hero?.addEventListener('play', updateAnimation);
+  hero?.addEventListener('pause', updateAnimation);
+  document.addEventListener('visibilitychange', updateAnimation);
+  updateAnimation();
 }
 
 /**
@@ -1719,44 +1729,6 @@ function initSmartBuyButton() {
     });
   }
 }
-
-/**
- * Hero Background Video Manager
- * Controls the muted looping banner video playback lifecycle: pause/resume
- * when scrolled off-screen and on tab visibility changes (CPU/battery).
- */
-function initHeroVideoBackground() {
-  const vid = document.getElementById('hero-bg-video');
-  if (!vid) return;
-
-  // Pause when the hero scrolls out of view, resume when it returns.
-  if ('IntersectionObserver' in window) {
-    const heroObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const p = vid.play();
-          if (p && typeof p.catch === 'function') p.catch(() => { });
-        } else {
-          vid.pause();
-        }
-      });
-    }, { rootMargin: '20% 0px' });
-    heroObserver.observe(vid);
-  }
-
-  // Some mobile browsers block autoplay until the first user gesture.
-  const tryPlay = () => {
-    const p = vid.play();
-    if (p && typeof p.catch === 'function') p.catch(() => { });
-  };
-  if (vid.paused) tryPlay();
-  window.addEventListener('touchstart', tryPlay, { once: true, passive: true });
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) vid.pause();
-  });
-}
-
 
 /**
  * Lightweight Three.js + Physics Dynamics Engine for Quick Sim-to-Real Sandbox
@@ -2867,7 +2839,7 @@ function initSenseCraftWorkflow() {
       if (i === activeIndex) {
         vid.classList.add('active');
         try { vid.currentTime = 0; } catch (_) {}
-        vid.play().catch(() => {});
+        if (isVisible) vid.play().catch(() => {});
       } else {
         vid.classList.remove('active');
         setTimeout(() => {
@@ -2938,16 +2910,18 @@ function initSenseCraftWorkflow() {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         isVisible = entry.isIntersecting;
-        if (isVisible && !isPaused) {
+        if (isVisible) {
+          videos[activeIndex].play().catch(() => {});
           startTimer();
-          videos[activeIndex]?.play().catch(() => {});
         } else {
           stopTimer();
+          videos.forEach(video => video.pause());
         }
       });
     }, { threshold: 0.2 });
     observer.observe(section);
   } else {
+    videos[activeIndex].play().catch(() => {});
     startTimer();
   }
 }

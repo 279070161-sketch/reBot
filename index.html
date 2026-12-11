@@ -5118,33 +5118,91 @@
     <section class="unitree-hero-section" id="home">
       <!-- Dark Studio Video Background Viewport -->
       <div class="unitree-hero-video-viewport" aria-hidden="true">
-        <video id="hero-bg-video" class="hero-bg-video" autoplay muted loop playsinline preload="auto"
+        <video id="hero-bg-video" class="hero-bg-video" muted loop playsinline preload="auto"
                poster="video/banner_poster.jpg?v=2">
           <source src="video/banner_clean.mp4?v=2" type="video/mp4">
         </video>
         <script>
           (() => {
             const video = document.getElementById('hero-bg-video');
-            // A hardware decoder can disconnect while the page is starting up.
+            const bufferSeconds = 3;
+            let visible = false;
+            let waitingForBuffer = true;
+            let started = false;
+            let fallbackTimer;
+            let retryTimer;
             let retries = 0;
-            function retryDecode() {
-              if (video.error?.code !== MediaError.MEDIA_ERR_DECODE) return;
-              retries += 1;
-              if (retries === 2) video.removeEventListener('error', retryDecode);
-              // Let the decoder restart before opening the same stream again.
-              setTimeout(() => {
-                if (!video.error) return;
-                video.load();
-                const bounds = video.getBoundingClientRect();
-                if (document.hidden || bounds.bottom <= 0 || bounds.top >= innerHeight) {
-                  video.pause();
-                } else {
-                  video.play().catch(() => {});
-                }
-              }, retries === 1 ? 500 : 3000);
+
+            function play() {
+              clearTimeout(fallbackTimer);
+              waitingForBuffer = false;
+              video.play().catch(() => {});
             }
-            video.addEventListener('error', retryDecode);
-            if (video.error) retryDecode();
+
+            function checkBuffer() {
+              if (!visible || document.hidden || !waitingForBuffer || video.error) return;
+              const time = video.currentTime;
+              for (let i = 0; i < video.buffered.length; i++) {
+                if (video.buffered.start(i) <= time && video.buffered.end(i) >=
+                    Math.min(time + bufferSeconds, video.duration)) {
+                  play();
+                  return;
+                }
+              }
+            }
+
+            function updatePlayback() {
+              clearTimeout(fallbackTimer);
+              if (!visible || document.hidden) {
+                video.pause();
+                return;
+              }
+              if (video.error) return;
+              if (!waitingForBuffer) {
+                play();
+                return;
+              }
+              // Some mobile browsers limit preloading until play() is requested.
+              fallbackTimer = setTimeout(play, 8000);
+              checkBuffer();
+            }
+
+            video.addEventListener('progress', checkBuffer);
+            video.addEventListener('canplay', checkBuffer);
+            video.addEventListener('playing', () => { started = true; });
+            video.addEventListener('waiting', () => {
+              if (!started || video.paused || video.seeking) return;
+              started = false;
+              waitingForBuffer = true;
+              video.pause();
+              updatePlayback();
+            });
+            video.addEventListener('error', () => {
+              clearTimeout(fallbackTimer);
+              if (video.error?.code !== MediaError.MEDIA_ERR_DECODE || retries >= 2) return;
+              retries++;
+              clearTimeout(retryTimer);
+              retryTimer = setTimeout(() => {
+                started = false;
+                waitingForBuffer = true;
+                video.load();
+                updatePlayback();
+              }, retries === 1 ? 500 : 3000);
+            });
+
+            if ('IntersectionObserver' in window) {
+              new IntersectionObserver(([entry]) => {
+                visible = entry.isIntersecting;
+                updatePlayback();
+              }).observe(video);
+            } else {
+              visible = true;
+              updatePlayback();
+            }
+            document.addEventListener('visibilitychange', updatePlayback);
+            window.addEventListener('touchstart', () => {
+              if (visible && !document.hidden && video.paused && !waitingForBuffer) play();
+            }, { passive: true });
           })();
         </script>
         <div class="hero-bg-scrim"></div>
@@ -6230,7 +6288,7 @@
               </div>
 
               <div class="sensecraft-visual" id="sensecraft-visual">
-                <video class="sensecraft-step-video active" data-step="0" src="video/sensecraft/step_01.mp4?v=2" autoplay loop muted playsinline preload="auto"></video>
+                <video class="sensecraft-step-video active" data-step="0" src="video/sensecraft/step_01.mp4?v=2" loop muted playsinline preload="auto"></video>
                 <video class="sensecraft-step-video" data-step="1" src="video/sensecraft/step_02.mp4?v=2" loop muted playsinline preload="auto"></video>
                 <video class="sensecraft-step-video" data-step="2" src="video/sensecraft/step_03.mp4?v=2" loop muted playsinline preload="auto"></video>
                 <video class="sensecraft-step-video" data-step="3" src="video/sensecraft/step_04.mp4?v=2" loop muted playsinline preload="auto"></video>
@@ -7035,7 +7093,7 @@
   <script src="js/lib/STLLoader.js"></script>
 
   <!-- Main JavaScript File with Cache-Buster v123 (Add Hero Learn More button with language-based Bazaar/Taobao redirect) -->
-  <script src="js/app.js?v=20261211_mobile_demo" defer></script>
+  <script src="js/app.js?v=20261211_playback" defer></script>
   <script>
 
     function toggleFaq(id) {
