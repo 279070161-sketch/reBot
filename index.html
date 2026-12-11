@@ -7,6 +7,15 @@
   <meta name="description" content="Fully Open-Source 6+1 DoF Robotic Arm Kit Built for Developers, Researchers, and AI Innovators.">
   <meta name="theme-color" content="#ffffff">
 
+  <script>
+    if (location.hash === '#sim-to-real' && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+      document.documentElement.classList.add('opening-sim');
+    }
+  </script>
+  <style>
+    .opening-sim .unitree-hero-section { visibility: hidden; }
+  </style>
+
   <!-- Resource Hints & Google Fonts / Icons -->
   <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
   <link rel="dns-prefetch" href="https://raw.githubusercontent.com">
@@ -1562,6 +1571,7 @@
       position: relative;
     }
     .sim-experience-card {
+      --sim-surface: #ede8dc;
       background: transparent;
       border: none;
       border-radius: 0;
@@ -1580,6 +1590,13 @@
         padding: 0;
       }
     }
+    #sim-mujoco-iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      color-scheme: light;
+      background: var(--sim-surface);
+    }
     .sim-left-viewport {
       position: relative;
       width: 100%;
@@ -1587,7 +1604,7 @@
       min-height: 540px;
       border-radius: 8px;
       overflow: hidden;
-      background: #0F172A;
+      background: var(--sim-surface);
       border: 1px solid var(--nv-border);
       box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
       display: flex;
@@ -1615,7 +1632,7 @@
       height: 100%;
       min-height: 540px;
       flex: 1;
-      background: #0F172A;
+      background: var(--sim-surface);
       border-radius: 0 !important;
       overflow: hidden;
     }
@@ -5428,12 +5445,12 @@
           
           <!-- Left Column: Interactive 3D Physics Simulation Canvas -->
           <div class="sim-left-viewport">
-            <div class="sim-canvas-container" style="position: relative; width: 100%; overflow: hidden; background: #0F172A;">
-              <div id="sim-iframe-placeholder" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; color: #94A3B8; font-family: var(--font-main); font-size: 0.9rem; z-index: 1; pointer-events: none; transition: opacity 0.4s ease;">
+            <div class="sim-canvas-container">
+              <div id="sim-iframe-placeholder" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; color: #475569; background: var(--sim-surface); font-family: var(--font-main); font-size: 0.9rem; z-index: 1; pointer-events: none; transition: opacity 0.4s ease;">
                 <div style="width: 42px; height: 42px; border: 3px solid rgba(141, 195, 31, 0.2); border-top-color: var(--nv-green); border-radius: 50%; animation: simSpin 1s linear infinite;"></div>
                 <span>INITIALIZING MUJOCO 3D PHYSICS...</span>
               </div>
-              <iframe id="sim-mujoco-iframe" src="https://yang-ci.github.io/reBot_RS_Sim/?variant=pingpong" loading="lazy" onload="const p=document.getElementById('sim-iframe-placeholder'); if(p) p.style.opacity='0';" style="width: 100%; height: 100%; border: none; outline: none; background: #0F172A;" title="reBot Arm MuJoCo WASM Physics Simulation" allowfullscreen></iframe>
+              <iframe id="sim-mujoco-iframe" src="https://yang-ci.github.io/reBot_RS_Sim/?variant=pingpong" loading="lazy" onload="const p=document.getElementById('sim-iframe-placeholder'); if(p) p.style.opacity='0';" title="reBot Arm MuJoCo WASM Physics Simulation" allowfullscreen></iframe>
             </div>
           </div>
 
@@ -5512,6 +5529,15 @@
         </div>
       </div>
     </section>
+
+    <script>
+      // Position direct links as soon as the experience is parsed, before the 3D libraries load.
+      if (document.documentElement.classList.contains('opening-sim')) {
+        if (!window.scrollY) document.getElementById('sim-to-real').scrollIntoView({ behavior: 'instant' });
+        document.querySelector('.dli-header').classList.toggle('scrolled', window.scrollY > 20);
+        document.documentElement.classList.remove('opening-sim');
+      }
+    </script>
 
     <!-- ==========================================================================
          Developer Hub Module Section (Collapsible Accordion List)
