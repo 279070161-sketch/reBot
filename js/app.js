@@ -2452,6 +2452,11 @@ function setupSimulatorExperience() {
       frame.contentWindow.postMessage({ type: 'CHANGE_LANG', lang: window.currentLang }, simulator.origin);
     }
   });
+  function queryScene() {
+    frame.contentWindow.postMessage({ type: 'rebot:query' }, simulator.origin);
+  }
+  frame.addEventListener('load', queryScene);
+  queryScene();
   reset.addEventListener('click', () => {
     if (frame.dataset.connected) {
       frame.contentWindow.postMessage({ type: 'rebot:reset' }, simulator.origin);
