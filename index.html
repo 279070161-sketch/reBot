@@ -5122,6 +5122,31 @@
                poster="video/banner_poster.jpg?v=2">
           <source src="video/banner_clean.mp4?v=2" type="video/mp4">
         </video>
+        <script>
+          (() => {
+            const video = document.getElementById('hero-bg-video');
+            // A hardware decoder can disconnect while the page is starting up.
+            let retries = 0;
+            function retryDecode() {
+              if (video.error?.code !== MediaError.MEDIA_ERR_DECODE) return;
+              retries += 1;
+              if (retries === 2) video.removeEventListener('error', retryDecode);
+              // Let the decoder restart before opening the same stream again.
+              setTimeout(() => {
+                if (!video.error) return;
+                video.load();
+                const bounds = video.getBoundingClientRect();
+                if (document.hidden || bounds.bottom <= 0 || bounds.top >= innerHeight) {
+                  video.pause();
+                } else {
+                  video.play().catch(() => {});
+                }
+              }, retries === 1 ? 500 : 3000);
+            }
+            video.addEventListener('error', retryDecode);
+            if (video.error) retryDecode();
+          })();
+        </script>
         <div class="hero-bg-scrim"></div>
       </div>
 
