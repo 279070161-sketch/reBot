@@ -2401,7 +2401,8 @@ function setupSimulatorExperience() {
   }
   positionScenePicker();
   phone.addEventListener('change', positionScenePicker);
-  const simulator = new URL(frame.src);
+  const rawSimUrl = frame.dataset.src || frame.getAttribute('src') || frame.src;
+  const simulator = new URL(rawSimUrl, window.location.href);
   function sceneUrl(variant) {
     const current = new URL(simulator);
     current.searchParams.set('variant', variant);
@@ -2410,6 +2411,7 @@ function setupSimulatorExperience() {
   picker.addEventListener('change', () => {
     if (!picker.value) return;
     delete frame.dataset.connected;
+    delete frame.dataset.src;
     openFull.href = sceneUrl(picker.value);
     frame.src = openFull.href;
   });
@@ -2426,17 +2428,51 @@ function setupSimulatorExperience() {
     }
   });
   function queryScene() {
+    if (!frame.getAttribute('src') || !frame.contentWindow) return;
     frame.contentWindow.postMessage({ type: 'rebot:query' }, simulator.origin);
   }
   frame.addEventListener('load', queryScene);
-  queryScene();
+  if (frame.getAttribute('src')) {
+    queryScene();
+  }
   reset.addEventListener('click', () => {
+    delete frame.dataset.src;
     if (frame.dataset.connected) {
       frame.contentWindow.postMessage({ type: 'rebot:reset' }, simulator.origin);
     } else {
       frame.src = openFull.href;
     }
   });
+}
+
+/**
+ * Lazy-load the MuJoCo 3D Simulation iframe when it nears the viewport
+ */
+function initLazySimIframe() {
+  const iframe = document.getElementById('sim-mujoco-iframe');
+  if (!iframe || !iframe.dataset.src) return;
+
+  const loadIframe = () => {
+    if (iframe.dataset.src) {
+      iframe.src = iframe.dataset.src;
+      delete iframe.dataset.src;
+    }
+  };
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          loadIframe();
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '300px 0px' });
+
+    observer.observe(iframe);
+  } else {
+    loadIframe();
+  }
 }
 
 /**
@@ -3118,16 +3154,16 @@ function initDevCasesMarquee() {
       startX = e.clientX;
       startOffset = offset;
       wrapper.classList.add('is-dragging');
-      if (wrapper.setPointerCapture) {
-        try { wrapper.setPointerCapture(e.pointerId); } catch (_) {}
-      }
     });
 
     wrapper.addEventListener('pointermove', (e) => {
       if (!isDragging || !isScrolling) return;
       const dx = e.clientX - startX;
-      if (Math.abs(dx) > 6) {
+      if (!didDrag && Math.abs(dx) > 6) {
         didDrag = true;
+        if (wrapper.setPointerCapture) {
+          try { wrapper.setPointerCapture(e.pointerId); } catch (_) {}
+        }
       }
       offset = wrapOffset(startOffset + dx);
       track.style.transform = `translate3d(${offset}px, 0, 0)`;
@@ -3145,8 +3181,8 @@ function initDevCasesMarquee() {
       }
     };
 
-    wrapper.addEventListener('pointerup', endDrag);
-    wrapper.addEventListener('pointercancel', endDrag);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
 
     // Prevent card onclick navigation when user actually dragged
     wrapper.addEventListener('click', (e) => {
