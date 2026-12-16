@@ -968,6 +968,7 @@ function initApp() {
   initVideoViewportController();
   initSqueezeCarousel();
   initHeroSpecsCounter();
+  initLazySimIframe();
   initSenseCraftWorkflow();
   initLabUniMarquee();
   initDevCasesMarquee();
@@ -2907,6 +2908,16 @@ function initSenseCraftWorkflow() {
   updateStageHeader(0);
 
   if ('IntersectionObserver' in window && section) {
+    let videosPreloaded = false;
+    const preloadObserver = new IntersectionObserver((entries, obs) => {
+      if (entries.some((e) => e.isIntersecting) && !videosPreloaded) {
+        videosPreloaded = true;
+        videos.forEach((v) => { v.preload = 'auto'; });
+        obs.disconnect();
+      }
+    }, { rootMargin: '400px 0px' });
+    preloadObserver.observe(section);
+
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         isVisible = entry.isIntersecting;
@@ -2921,6 +2932,7 @@ function initSenseCraftWorkflow() {
     }, { threshold: 0.2 });
     observer.observe(section);
   } else {
+    videos.forEach((v) => { v.preload = 'auto'; });
     videos[activeIndex].play().catch(() => {});
     startTimer();
   }
@@ -3016,108 +3028,154 @@ function initLabUniMarquee() {
 }
 
 /**
- * reBot Real User Cases Marquee: Smooth Scroll + Hover Pause + Manual Drag
+ * reBot Real User Cases Marquee (3 Difficulty Tiers):
+ * Shows all cards cleanly when they fit, and auto-scrolls + supports drag when overflowing.
  */
 function initDevCasesMarquee() {
-  const wrapper = document.querySelector('.dev-marquee-wrapper');
-  const track = document.getElementById('dev-marquee-track');
-  if (!wrapper || !track) return;
+  const wrappers = Array.from(document.querySelectorAll('.dev-tier-groups .dev-marquee-wrapper'));
+  if (!wrappers.length) return;
 
-  const SPEED_PX_PER_SEC = 48;
-  let offset = 0;
-  let isHovered = false;
-  let isDragging = false;
-  let isVisible = true;
-  let didDrag = false;
-  let startX = 0;
-  let startOffset = 0;
-  let lastTime = performance.now();
+  const SPEED_PX_PER_SEC = 44;
 
-  function wrapOffset(val) {
-    const halfWidth = track.scrollWidth / 2;
-    if (!halfWidth || halfWidth <= 0) return val;
-    let next = val;
-    while (next <= -halfWidth) next += halfWidth;
-    while (next > 0) next -= halfWidth;
-    return next;
-  }
+  wrappers.forEach((wrapper, idx) => {
+    const track = wrapper.querySelector('.dev-marquee-track');
+    if (!track) return;
 
-  function tick(now) {
-    const dt = Math.min((now - lastTime) / 1000, 0.05);
-    lastTime = now;
+    const baseCards = Array.from(track.children);
+    if (!baseCards.length) return;
 
-    if (isVisible && !isHovered && !isDragging) {
-      offset = wrapOffset(offset - SPEED_PX_PER_SEC * dt);
-      track.style.transform = `translate3d(${offset}px, 0, 0)`;
+    const direction = (idx % 2 === 1) ? 1 : -1;
+    let offset = 0;
+    let isScrolling = false;
+    let isHovered = false;
+    let isDragging = false;
+    let isVisible = true;
+    let didDrag = false;
+    let startX = 0;
+    let startOffset = 0;
+    let lastTime = performance.now();
+
+    function syncLayout() {
+      track.querySelectorAll('[data-marquee-clone="true"]').forEach((el) => el.remove());
+      offset = 0;
+      track.style.transform = 'translate3d(0, 0, 0)';
+
+      const baseWidth = track.scrollWidth;
+      const viewWidth = wrapper.clientWidth;
+
+      if (viewWidth > 0 && baseWidth > viewWidth + 4) {
+        baseCards.forEach((card) => {
+          const clone = card.cloneNode(true);
+          clone.setAttribute('aria-hidden', 'true');
+          clone.setAttribute('data-marquee-clone', 'true');
+          track.appendChild(clone);
+        });
+        isScrolling = true;
+        wrapper.classList.add('is-scrolling');
+        if (direction === 1) {
+          offset = -(track.scrollWidth / 2);
+          track.style.transform = `translate3d(${offset}px, 0, 0)`;
+        }
+      } else {
+        isScrolling = false;
+        wrapper.classList.remove('is-scrolling');
+      }
     }
-    requestAnimationFrame(tick);
-  }
 
-  wrapper.addEventListener('mouseenter', () => {
-    isHovered = true;
-  });
-
-  wrapper.addEventListener('mouseleave', () => {
-    isHovered = false;
-  });
-
-  wrapper.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
-    isDragging = true;
-    didDrag = false;
-    startX = e.clientX;
-    startOffset = offset;
-    wrapper.classList.add('is-dragging');
-    if (wrapper.setPointerCapture) {
-      try { wrapper.setPointerCapture(e.pointerId); } catch (_) {}
+    function wrapOffset(val) {
+      const halfWidth = track.scrollWidth / 2;
+      if (!halfWidth || halfWidth <= 0) return val;
+      let next = val;
+      while (next <= -halfWidth) next += halfWidth;
+      while (next > 0) next -= halfWidth;
+      return next;
     }
-  });
 
-  wrapper.addEventListener('pointermove', (e) => {
-    if (!isDragging) return;
-    const dx = e.clientX - startX;
-    if (Math.abs(dx) > 6) {
-      didDrag = true;
+    function tick(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (isScrolling && isVisible && !isHovered && !isDragging) {
+        offset = wrapOffset(offset + direction * SPEED_PX_PER_SEC * dt);
+        track.style.transform = `translate3d(${offset}px, 0, 0)`;
+      }
+      requestAnimationFrame(tick);
     }
-    offset = wrapOffset(startOffset + dx);
-    track.style.transform = `translate3d(${offset}px, 0, 0)`;
-  });
 
-  const endDrag = (e) => {
-    if (!isDragging) return;
-    isDragging = false;
-    wrapper.classList.remove('is-dragging');
-    if (e && wrapper.releasePointerCapture) {
-      try { wrapper.releasePointerCapture(e.pointerId); } catch (_) {}
-    }
-    if (didDrag) {
-      setTimeout(() => { didDrag = false; }, 50);
-    }
-  };
+    wrapper.addEventListener('mouseenter', () => {
+      isHovered = true;
+    });
 
-  wrapper.addEventListener('pointerup', endDrag);
-  wrapper.addEventListener('pointercancel', endDrag);
+    wrapper.addEventListener('mouseleave', () => {
+      isHovered = false;
+    });
 
-  // Prevent card onclick navigation when user actually dragged
-  wrapper.addEventListener('click', (e) => {
-    if (didDrag) {
-      e.preventDefault();
-      e.stopPropagation();
+    wrapper.addEventListener('pointerdown', (e) => {
+      if (!isScrolling) return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      isDragging = true;
       didDrag = false;
+      startX = e.clientX;
+      startOffset = offset;
+      wrapper.classList.add('is-dragging');
+      if (wrapper.setPointerCapture) {
+        try { wrapper.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+    });
+
+    wrapper.addEventListener('pointermove', (e) => {
+      if (!isDragging || !isScrolling) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 6) {
+        didDrag = true;
+      }
+      offset = wrapOffset(startOffset + dx);
+      track.style.transform = `translate3d(${offset}px, 0, 0)`;
+    });
+
+    const endDrag = (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      wrapper.classList.remove('is-dragging');
+      if (e && wrapper.releasePointerCapture) {
+        try { wrapper.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+      if (didDrag) {
+        setTimeout(() => { didDrag = false; }, 50);
+      }
+    };
+
+    wrapper.addEventListener('pointerup', endDrag);
+    wrapper.addEventListener('pointercancel', endDrag);
+
+    // Prevent card onclick navigation when user actually dragged
+    wrapper.addEventListener('click', (e) => {
+      if (didDrag) {
+        e.preventDefault();
+        e.stopPropagation();
+        didDrag = false;
+      }
+    }, true);
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          isVisible = entry.isIntersecting;
+          if (isVisible) lastTime = performance.now();
+        });
+      }, { threshold: 0.05 });
+      observer.observe(wrapper);
     }
-  }, true);
 
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        isVisible = entry.isIntersecting;
-        if (isVisible) lastTime = performance.now();
-      });
-    }, { threshold: 0.05 });
-    observer.observe(wrapper);
-  }
+    syncLayout();
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(syncLayout, 150);
+    });
 
-  requestAnimationFrame(tick);
+    requestAnimationFrame(tick);
+  });
 }
 
 

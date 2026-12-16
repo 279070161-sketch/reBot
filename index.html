@@ -3496,17 +3496,80 @@
       transition: none;
     }
 
-    /* Horizontal Auto-Scroll Marquee Carousel */
+    /* Horizontal Auto-Scroll Marquee Carousel (3 Difficulty Tiers) */
+    .dev-tier-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .dev-tier-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .dev-tier-header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0 0.15rem;
+    }
+    .dev-tier-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-family: var(--font-code);
+      border: 1px solid var(--nv-border);
+      background: #F8FAFC;
+      color: #0F172A;
+    }
+    .dev-tier-badge::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .dev-tier-badge--beginner {
+      color: #5A8B0C;
+      background: rgba(141, 195, 31, 0.12);
+      border-color: rgba(141, 195, 31, 0.35);
+    }
+    .dev-tier-badge--intermediate {
+      color: #0284C7;
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .dev-tier-badge--advanced {
+      color: #334155;
+      background: rgba(100, 116, 139, 0.12);
+      border-color: rgba(100, 116, 139, 0.32);
+    }
+    .dev-tier-count {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-family: var(--font-code);
+    }
+
     .dev-marquee-wrapper {
       position: relative;
       width: 100%;
       overflow: hidden;
       user-select: none;
-      padding: 1rem 0;
-      cursor: grab;
+      padding: 0.6rem 0;
+      cursor: default;
       touch-action: pan-y;
-      mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
-      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
+    }
+    .dev-marquee-wrapper.is-scrolling {
+      cursor: grab;
+      mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
     }
     .dev-marquee-wrapper.is-dragging {
       cursor: grabbing;
@@ -3552,10 +3615,10 @@
     }
 
     /* Card Aspect Ratio & Size Variants */
-    .dev-card-wide { width: 340px; height: 230px; }
-    .dev-card-medium { width: 280px; height: 230px; }
-    .dev-card-square { width: 240px; height: 230px; }
-    .dev-card-portrait { width: 200px; height: 230px; }
+    .dev-card-wide { width: 320px; height: 205px; }
+    .dev-card-medium { width: 270px; height: 205px; }
+    .dev-card-square { width: 235px; height: 205px; }
+    .dev-card-portrait { width: 195px; height: 205px; }
 
     .dev-card-img {
       width: 100%;
@@ -4575,10 +4638,10 @@
       .hub-accordion-title {
         font-size: 1.25rem !important;
       }
-      .dev-card-wide { width: 300px !important; height: 200px !important; }
-      .dev-card-medium { width: 250px !important; height: 200px !important; }
-      .dev-card-square { width: 210px !important; height: 200px !important; }
-      .dev-card-portrait { width: 180px !important; height: 200px !important; }
+      .dev-card-wide { width: 290px !important; height: 180px !important; }
+      .dev-card-medium { width: 245px !important; height: 180px !important; }
+      .dev-card-square { width: 210px !important; height: 180px !important; }
+      .dev-card-portrait { width: 175px !important; height: 180px !important; }
       .dev-card-overlay {
         padding: 1rem !important;
       }
@@ -5533,7 +5596,7 @@
                 <div style="width: 42px; height: 42px; border: 3px solid rgba(141, 195, 31, 0.2); border-top-color: var(--nv-green); border-radius: 50%; animation: simSpin 1s linear infinite;"></div>
                 <span>INITIALIZING MUJOCO 3D PHYSICS...</span>
               </div>
-              <iframe id="sim-mujoco-iframe" src="https://seeed-projects.github.io/reBot_RS_Sim/?variant=pingpong" loading="lazy" onload="const p=document.getElementById('sim-iframe-placeholder'); if(p) p.style.opacity='0';" title="reBot Arm MuJoCo WASM Physics Simulation" allowfullscreen></iframe>
+              <iframe id="sim-mujoco-iframe" data-src="https://seeed-projects.github.io/reBot_RS_Sim/?variant=pingpong" onload="const p=document.getElementById('sim-iframe-placeholder'); if(p) p.style.opacity='0';" title="reBot Arm MuJoCo WASM Physics Simulation" allowfullscreen></iframe>
             </div>
           </div>
 
@@ -5640,247 +5703,594 @@
           <!-- Accordion Item 02: Contribution & Gather with Global Community -->
           <div class="hub-accordion-item" id="hub-item-01">
             <div class="hub-accordion-content">
-              <!-- Horizontal Auto-Scroll Marquee Carousel (Curated Projects with Author & Difficulty Badges) -->
-              <div class="dev-marquee-wrapper">
-                <div class="dev-marquee-track" id="dev-marquee-track">
-                  
-                  <!-- Track Set 1 (9 Unique Curated Projects) -->
-                  <!-- 1. GEM-4 -->
-                  <div class="dev-project-card dev-card-wide" onclick="window.open('https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1778618527713', '_blank')">
-                    <div class="dev-card-top-badges">
-                      <span class="dev-difficulty-badge dev-diff-advanced" data-i18n="diff_advanced">Advanced</span>
-                    </div>
-                    <img src="image/community/GEM-4.webp" alt="GEM-4 Gemma Embodied AI" class="dev-card-img" loading="lazy" decoding="async">
-                    <div class="dev-card-overlay">
-                      <div class="dev-card-author"><i class="fab fa-kaggle"></i> GEM-4</div>
-                      <h4 class="dev-card-title">Gemma Physical Assistance</h4>
-                      <p class="dev-card-desc">Gemma Embodied 4 Physical Assistance AI agent built for reBot Arm.</p>
+              <!-- 3 Difficulty-Tiered Horizontal Carousels (Beginner / Intermediate / Advanced) -->
+              <div class="dev-tier-groups">
+
+                <!-- Tier: Beginner (18) -->
+                <div class="dev-tier-group" data-tier="beginner">
+                  <div class="dev-tier-header">
+                    <span class="dev-tier-badge dev-tier-badge--beginner" data-i18n="diff_beginner">Beginner</span>
+                    <span class="dev-tier-count">18</span>
+                  </div>
+                  <div class="dev-marquee-wrapper">
+                    <div class="dev-marquee-track">
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/ed0henderson/status/2055076839002095743', '_blank')">
+                        <img src="image/community/from_Henderson.webp" alt="Ed Henderson - LeRobot Integration" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Ed Henderson</div>
+                          <h4 class="dev-card-title">LeRobot Integration</h4>
+                          <p class="dev-card-desc">Hugging Face LeRobot policy training &amp; deployment on reBot B601.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://x.com/ed0henderson/status/2055076839002095743', '_blank')">
+                        <img src="image/community/from_Henderson_2.webp" alt="Ed Henderson - LeRobot Quickstart Build" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Ed Henderson</div>
+                          <h4 class="dev-card-title">LeRobot Quickstart Build</h4>
+                          <p class="dev-card-desc">First-time reBot B601 setup and LeRobot demonstration recording.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-wide" onclick="window.open('https://x.com/LeRobotHF/status/2104519372333048112', '_blank')">
+                        <img src="image/community/LeRobot.webp" alt="LeRobot - Hugging Face LeRobot" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> LeRobot</div>
+                          <h4 class="dev-card-title">Hugging Face LeRobot</h4>
+                          <p class="dev-card-desc">Official LeRobot open-source robotics compatibility showcase with reBot.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/seeedstudio/status/2120797747779658188', '_blank')">
+                        <img src="image/community/Seeedstudio.webp" alt="Seeed Studio - reBot Arm Community Demo" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Seeed Studio</div>
+                          <h4 class="dev-card-title">reBot Arm Community Demo</h4>
+                          <p class="dev-card-desc">Getting started with reBot Arm hardware assembly and motion test.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://www.instagram.com/reel/DY7Ny8OPjVu/?utm_source=ig_web_copy_link&igsh=NTc4MTIwNjQ2YQ==', '_blank')">
+                        <img src="image/community/from_fangtianchonghui.webp" alt="FangTianChongHui - Desktop Arm First Run" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-instagram"></i> FangTianChongHui</div>
+                          <h4 class="dev-card-title">Desktop Arm First Run</h4>
+                          <p class="dev-card-desc">Initial calibration and desktop manipulation showcase on Instagram.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/seeedstudio/status/2095469352976003482', '_blank')">
+                        <img src="image/community/Fangtian.webp" alt="FangTianChongHui - Creative Desktop Build" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> FangTianChongHui</div>
+                          <h4 class="dev-card-title">Creative Desktop Build</h4>
+                          <p class="dev-card-desc">Hands-on desktop robotics demo built with reBot Arm.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-wide" onclick="window.open('https://www.bilibili.com/video/BV1MNnw6gEEe/', '_blank')">
+                        <img src="image/community/追风少年Patrick.webp" alt="追风少年Patrick - reBot Arm Unboxing &amp; Setup" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fas fa-play-circle"></i> 追风少年Patrick</div>
+                          <h4 class="dev-card-title">reBot Arm Unboxing &amp; Setup</h4>
+                          <p class="dev-card-desc">Bilibili creator walkthrough from unboxing to first motion control.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://www.bilibili.com/video/BV1zPnq6oEhm/', '_blank')">
+                        <img src="image/community/虾烤实验室.webp" alt="虾烤实验室 - Hands-on Hardware Review" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fas fa-play-circle"></i> 虾烤实验室</div>
+                          <h4 class="dev-card-title">Hands-on Hardware Review</h4>
+                          <p class="dev-card-desc">Detailed hardware review and beginner teleoperation test on Bilibili.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://www.bilibili.com/video/BV1YRnH6qE8B/', '_blank')">
+                        <img src="image/community/Goat_wzz.webp" alt="Goat_wzz - First Teleop Demo" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fas fa-play-circle"></i> Goat_wzz</div>
+                          <h4 class="dev-card-title">First Teleop Demo</h4>
+                          <p class="dev-card-desc">Leader-follower teleoperation setup and desk task demo.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://www.bilibili.com/video/BV1Tipb6DEn5/', '_blank')">
+                        <img src="image/community/W_Love_D.webp" alt="W_Love_D - Desktop Arm Calibration" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fas fa-play-circle"></i> W_Love_D</div>
+                          <h4 class="dev-card-title">Desktop Arm Calibration</h4>
+                          <p class="dev-card-desc">Step-by-step joint calibration and basic pick-and-place test.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://www.bilibili.com/video/BV1EvJR6iEuZ/', '_blank')">
+                        <img src="image/community/W_Love_D_1.webp" alt="W_Love_D - Interactive Motion Demo" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fas fa-play-circle"></i> W_Love_D</div>
+                          <h4 class="dev-card-title">Interactive Motion Demo</h4>
+                          <p class="dev-card-desc">Smooth trajectory playback and gripper control exploration.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-wide" onclick="window.open('https://www.douyin.com/video/7717295247450067689', '_blank')">
+                        <img src="image/community/冬初.webp" alt="冬初 - reBot Arm Desk Demo" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fas fa-play-circle"></i> 冬初</div>
+                          <h4 class="dev-card-title">reBot Arm Desk Demo</h4>
+                          <p class="dev-card-desc">Douyin showcase of reBot Arm desktop assembly and control.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://www.bilibili.com/video/BV1fwCVzhEfw/', '_blank')">
+                        <img src="image/community/一气冲天的单调色.webp" alt="一气冲天的单调色 - Beginner Robotics Build" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fas fa-play-circle"></i> 一气冲天的单调色</div>
+                          <h4 class="dev-card-title">Beginner Robotics Build</h4>
+                          <p class="dev-card-desc">Getting started with open-source robotic arm control on Bilibili.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://www.douyin.com/note/7696831750571605881', '_blank')">
+                        <img src="image/community/LoBO.webp" alt="LoBO - Maker Studio Setup" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fas fa-play-circle"></i> LoBO</div>
+                          <h4 class="dev-card-title">Maker Studio Setup</h4>
+                          <p class="dev-card-desc">Compact maker desk setup and first robotic arm experiment.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/akanekikuchi4/status/2078486766944928011', '_blank')">
+                        <img src="image/community/菊地あかね.webp" alt="菊地あかね - reBot First Steps" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> 菊地あかね</div>
+                          <h4 class="dev-card-title">reBot First Steps</h4>
+                          <p class="dev-card-desc">Exploring reBot Arm motion and desktop robotics in Japan.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://www.youtube.com/shorts/ChR43Hnf-O0', '_blank')">
+                        <img src="image/community/KuphDev.webp" alt="KuphDev - Quick Motion Showcase" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-youtube"></i> KuphDev</div>
+                          <h4 class="dev-card-title">Quick Motion Showcase</h4>
+                          <p class="dev-card-desc">YouTube Shorts demo of reBot Arm speed and responsiveness.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://www.douyin.com/video/7716542852214455144', '_blank')">
+                        <img src="image/community/小小应用工程师.webp" alt="小小应用工程师 - Desktop Arm Workflow" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fas fa-play-circle"></i> 小小应用工程师</div>
+                          <h4 class="dev-card-title">Desktop Arm Workflow</h4>
+                          <p class="dev-card-desc">Practical beginner workflow and gripper testing on Douyin.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://www.douyin.com/video/7712156932484009871', '_blank')">
+                        <img src="image/community/小小应用工程师_2.webp" alt="小小应用工程师 - Hardware Assembly Log" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fas fa-play-circle"></i> 小小应用工程师</div>
+                          <h4 class="dev-card-title">Hardware Assembly Log</h4>
+                          <p class="dev-card-desc">Assembly and initial motion verification of reBot Arm.</p>
+                        </div>
+                      </div>
+
                     </div>
                   </div>
-
-                  <!-- 2. Linyan Fu -->
-                  <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/Linyan_Fu/status/2056383947341525180', '_blank')">
-                    <div class="dev-card-top-badges">
-                      <span class="dev-difficulty-badge dev-diff-advanced" data-i18n="diff_advanced">Advanced</span>
-                    </div>
-                    <img src="image/community/from_Linyan.webp" alt="Linyan Fu Sim2Real Policy" class="dev-card-img" loading="lazy" decoding="async">
-                    <div class="dev-card-overlay">
-                      <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Linyan Fu</div>
-                      <h4 class="dev-card-title">Sim2Real Policy Deployment</h4>
-                      <p class="dev-card-desc">Zero-shot Sim2Real deployment and vision-guided control on reBot Arm.</p>
-                    </div>
-                  </div>
-
-                  <!-- 3. Apheth D Almeida -->
-                  <div class="dev-project-card dev-card-square" onclick="window.open('https://x.com/Apheth_DAlmeida/status/2053503164507476096', '_blank')">
-                    <div class="dev-card-top-badges">
-                      <span class="dev-difficulty-badge dev-diff-intermediate" data-i18n="diff_intermediate">Intermediate</span>
-                    </div>
-                    <img src="image/community/from_Sameer.webp" alt="Apheth D Almeida Kinematic Teleop" class="dev-card-img" loading="lazy" decoding="async">
-                    <div class="dev-card-overlay">
-                      <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Apheth D Almeida</div>
-                      <h4 class="dev-card-title">6 DoF Kinematic Teleop</h4>
-                      <p class="dev-card-desc">Real-time inverse kinematics and teleoperation pipeline for reBot.</p>
-                    </div>
-                  </div>
-
-                  <!-- 4. Dhruv Diddi -->
-                  <div class="dev-project-card dev-card-wide" onclick="window.open('https://x.com/DhruvDiddi/status/2046605015008383284', '_blank')">
-                    <div class="dev-card-top-badges">
-                      <span class="dev-difficulty-badge dev-diff-intermediate" data-i18n="diff_intermediate">Intermediate</span>
-                    </div>
-                    <img src="image/community/from_Diddi.webp" alt="Dhruv Diddi Pick & Place" class="dev-card-img" loading="lazy" decoding="async">
-                    <div class="dev-card-overlay">
-                      <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Dhruv Diddi</div>
-                      <h4 class="dev-card-title">Autonomous Pick & Place</h4>
-                      <p class="dev-card-desc">3D vision-guided autonomous pick & place manipulation demo.</p>
-                    </div>
-                  </div>
-
-                  <!-- 5. Ed Henderson -->
-                  <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/ed0henderson/status/2055076839002095743', '_blank')">
-                    <div class="dev-card-top-badges">
-                      <span class="dev-difficulty-badge dev-diff-beginner" data-i18n="diff_beginner">Beginner</span>
-                    </div>
-                    <img src="image/community/from_Henderson.webp" alt="Ed Henderson LeRobot Policy" class="dev-card-img" loading="lazy" decoding="async">
-                    <div class="dev-card-overlay">
-                      <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Ed Henderson</div>
-                      <h4 class="dev-card-title">LeRobot Integration</h4>
-                      <p class="dev-card-desc">Hugging Face LeRobot policy training & deployment on reBot B601.</p>
-                    </div>
-                  </div>
-
-                  <!-- 6. Binh Pham -->
-                  <div class="dev-project-card dev-card-square" onclick="window.open('https://x.com/pham_blnh/status/2061994096374505710', '_blank')">
-                    <div class="dev-card-top-badges">
-                      <span class="dev-difficulty-badge dev-diff-intermediate" data-i18n="diff_intermediate">Intermediate</span>
-                    </div>
-                    <img src="image/community/from_Binh_Pham.webp" alt="Binh Pham ROS 2 MoveIt" class="dev-card-img" loading="lazy" decoding="async">
-                    <div class="dev-card-overlay">
-                      <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Binh Pham</div>
-                      <h4 class="dev-card-title">ROS 2 MoveIt Pipeline</h4>
-                      <p class="dev-card-desc">High-precision ROS 2 motion planning and trajectory execution.</p>
-                    </div>
-                  </div>
-
-                  <!-- 7. Xense YaoLin Dong -->
-                  <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/dong1505lin', '_blank')">
-                    <div class="dev-card-top-badges">
-                      <span class="dev-difficulty-badge dev-diff-advanced" data-i18n="diff_advanced">Advanced</span>
-                    </div>
-                    <img src="image/community/from_xensedyl.webp" alt="Xense YaoLin Dong Tactile Sensor" class="dev-card-img" loading="lazy" decoding="async">
-                    <div class="dev-card-overlay">
-                      <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Xense YaoLin Dong</div>
-                      <h4 class="dev-card-title">Tactile Sensing Integration</h4>
-                      <p class="dev-card-desc">Tactile sensor integration for adaptive force feedback grasping.</p>
-                    </div>
-                  </div>
-
-                  <!-- 8. Li Pengdong -->
-                  <div class="dev-project-card dev-card-wide" onclick="window.open('https://github.com/lipengdong/hei-rebot-lift', '_blank')">
-                    <div class="dev-card-top-badges">
-                      <span class="dev-difficulty-badge dev-diff-intermediate" data-i18n="diff_intermediate">Intermediate</span>
-                    </div>
-                    <img src="image/community/hei-robot-lift-play.webp" alt="Li Pengdong Vertical Lift" class="dev-card-img" loading="lazy" decoding="async">
-                    <div class="dev-card-overlay">
-                      <div class="dev-card-author"><i class="fab fa-github"></i> Li Pengdong</div>
-                      <h4 class="dev-card-title">hei-rebot-lift System</h4>
-                      <p class="dev-card-desc">Open-source z-axis vertical lifting platform expansion for reBot.</p>
-                    </div>
-                  </div>
-
-                  <!-- 9. Asier Arranz -->
-                  <div class="dev-project-card dev-card-medium" onclick="window.open('https://www.linkedin.com/posts/asierarranz_nvidia-physicalai-isaaclab-ugcPost-7480271721942417408-YNwu', '_blank')">
-                    <div class="dev-card-top-badges">
-                      <span class="dev-difficulty-badge dev-diff-advanced" data-i18n="diff_advanced">Advanced</span>
-                    </div>
-                    <img src="image/community/Groot_N1.7.webp" alt="Asier Arranz NVIDIA Isaac Lab GPU AI" class="dev-card-img" loading="lazy" decoding="async">
-                    <div class="dev-card-overlay">
-                      <div class="dev-card-author"><i class="fab fa-linkedin"></i> Asier Arranz</div>
-                      <h4 class="dev-card-title">NVIDIA Isaac Lab Physical AI</h4>
-                      <p class="dev-card-desc">NVIDIA Isaac Lab reinforcement learning policy trained on reBot.</p>
-                    </div>
-                  </div>
-
-                  <!-- Track Set 2 (Seamless Marquee Loop Clone) -->
-                  <!-- 1. GEM-4 -->
-                  <div class="dev-project-card dev-card-wide" aria-hidden="true" onclick="window.open('https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1778618527713', '_blank')">
-                    <div class="dev-card-top-badges">
-                      <span class="dev-difficulty-badge dev-diff-advanced" data-i18n="diff_advanced">Advanced</span>
-                    </div>
-                    <img src="image/community/GEM-4.webp" alt="GEM-4 Gemma Embodied AI" class="dev-card-img" loading="lazy" decoding="async">
-                    <div class="dev-card-overlay">
-                      <div class="dev-card-author"><i class="fab fa-kaggle"></i> GEM-4</div>
-                      <h4 class="dev-card-title">Gemma Physical Assistance</h4>
-                      <p class="dev-card-desc">Gemma Embodied 4 Physical Assistance AI agent built for reBot Arm.</p>
-                    </div>
-                  </div>
-
-                  <!-- 2. Linyan Fu -->
-                  <div class="dev-project-card dev-card-medium" aria-hidden="true" onclick="window.open('https://x.com/Linyan_Fu/status/2056383947341525180', '_blank')">
-                    <div class="dev-card-top-badges">
-                      <span class="dev-difficulty-badge dev-diff-advanced" data-i18n="diff_advanced">Advanced</span>
-                    </div>
-                    <img src="image/community/from_Linyan.webp" alt="Linyan Fu Sim2Real Policy" class="dev-card-img" loading="lazy" decoding="async">
-                    <div class="dev-card-overlay">
-                      <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Linyan Fu</div>
-                      <h4 class="dev-card-title">Sim2Real Policy Deployment</h4>
-                      <p class="dev-card-desc">Zero-shot Sim2Real deployment and vision-guided control on reBot Arm.</p>
-                    </div>
-                  </div>
-
-                  <!-- 3. Apheth D Almeida -->
-                  <div class="dev-project-card dev-card-square" aria-hidden="true" onclick="window.open('https://x.com/Apheth_DAlmeida/status/2053503164507476096', '_blank')">
-                    <div class="dev-card-top-badges">
-                      <span class="dev-difficulty-badge dev-diff-intermediate" data-i18n="diff_intermediate">Intermediate</span>
-                    </div>
-                    <img src="image/community/from_Sameer.webp" alt="Apheth D Almeida Kinematic Teleop" class="dev-card-img" loading="lazy" decoding="async">
-                    <div class="dev-card-overlay">
-                      <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Apheth D Almeida</div>
-                      <h4 class="dev-card-title">6 DoF Kinematic Teleop</h4>
-                      <p class="dev-card-desc">Real-time inverse kinematics and teleoperation pipeline for reBot.</p>
-                    </div>
-                  </div>
-
-                  <!-- 4. Dhruv Diddi -->
-                  <div class="dev-project-card dev-card-wide" aria-hidden="true" onclick="window.open('https://x.com/DhruvDiddi/status/2046605015008383284', '_blank')">
-                    <div class="dev-card-top-badges">
-                      <span class="dev-difficulty-badge dev-diff-intermediate" data-i18n="diff_intermediate">Intermediate</span>
-                    </div>
-                    <img src="image/community/from_Diddi.webp" alt="Dhruv Diddi Pick & Place" class="dev-card-img" loading="lazy" decoding="async">
-                    <div class="dev-card-overlay">
-                      <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Dhruv Diddi</div>
-                      <h4 class="dev-card-title">Autonomous Pick & Place</h4>
-                      <p class="dev-card-desc">3D vision-guided autonomous pick & place manipulation demo.</p>
-                    </div>
-                  </div>
-
-                  <!-- 5. Ed Henderson -->
-                  <div class="dev-project-card dev-card-medium" aria-hidden="true" onclick="window.open('https://x.com/ed0henderson/status/2055076839002095743', '_blank')">
-                    <div class="dev-card-top-badges">
-                      <span class="dev-difficulty-badge dev-diff-beginner" data-i18n="diff_beginner">Beginner</span>
-                    </div>
-                    <img src="image/community/from_Henderson.webp" alt="Ed Henderson LeRobot Policy" class="dev-card-img" loading="lazy" decoding="async">
-                    <div class="dev-card-overlay">
-                      <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Ed Henderson</div>
-                      <h4 class="dev-card-title">LeRobot Integration</h4>
-                      <p class="dev-card-desc">Hugging Face LeRobot policy training & deployment on reBot B601.</p>
-                    </div>
-                  </div>
-
-                  <!-- 6. Binh Pham -->
-                  <div class="dev-project-card dev-card-square" aria-hidden="true" onclick="window.open('https://x.com/pham_blnh/status/2061994096374505710', '_blank')">
-                    <div class="dev-card-top-badges">
-                      <span class="dev-difficulty-badge dev-diff-intermediate" data-i18n="diff_intermediate">Intermediate</span>
-                    </div>
-                    <img src="image/community/from_Binh_Pham.webp" alt="Binh Pham ROS 2 MoveIt" class="dev-card-img" loading="lazy" decoding="async">
-                    <div class="dev-card-overlay">
-                      <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Binh Pham</div>
-                      <h4 class="dev-card-title">ROS 2 MoveIt Pipeline</h4>
-                      <p class="dev-card-desc">High-precision ROS 2 motion planning and trajectory execution.</p>
-                    </div>
-                  </div>
-
-                  <!-- 7. Xense YaoLin Dong -->
-                  <div class="dev-project-card dev-card-medium" aria-hidden="true" onclick="window.open('https://x.com/dong1505lin', '_blank')">
-                    <div class="dev-card-top-badges">
-                      <span class="dev-difficulty-badge dev-diff-advanced" data-i18n="diff_advanced">Advanced</span>
-                    </div>
-                    <img src="image/community/from_xensedyl.webp" alt="Xense YaoLin Dong Tactile Sensor" class="dev-card-img" loading="lazy" decoding="async">
-                    <div class="dev-card-overlay">
-                      <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Xense YaoLin Dong</div>
-                      <h4 class="dev-card-title">Tactile Sensing Integration</h4>
-                      <p class="dev-card-desc">Tactile sensor integration for adaptive force feedback grasping.</p>
-                    </div>
-                  </div>
-
-                  <!-- 8. Li Pengdong -->
-                  <div class="dev-project-card dev-card-wide" aria-hidden="true" onclick="window.open('https://github.com/lipengdong/hei-rebot-lift', '_blank')">
-                    <div class="dev-card-top-badges">
-                      <span class="dev-difficulty-badge dev-diff-intermediate" data-i18n="diff_intermediate">Intermediate</span>
-                    </div>
-                    <img src="image/community/hei-robot-lift-play.webp" alt="Li Pengdong Vertical Lift" class="dev-card-img" loading="lazy" decoding="async">
-                    <div class="dev-card-overlay">
-                      <div class="dev-card-author"><i class="fab fa-github"></i> Li Pengdong</div>
-                      <h4 class="dev-card-title">hei-rebot-lift System</h4>
-                      <p class="dev-card-desc">Open-source z-axis vertical lifting platform expansion for reBot.</p>
-                    </div>
-                  </div>
-
-                  <!-- 9. Asier Arranz -->
-                  <div class="dev-project-card dev-card-medium" aria-hidden="true" onclick="window.open('https://www.linkedin.com/posts/asierarranz_nvidia-physicalai-isaaclab-ugcPost-7480271721942417408-YNwu', '_blank')">
-                    <div class="dev-card-top-badges">
-                      <span class="dev-difficulty-badge dev-diff-advanced" data-i18n="diff_advanced">Advanced</span>
-                    </div>
-                    <img src="image/community/Groot_N1.7.webp" alt="Asier Arranz NVIDIA Isaac Lab GPU AI" class="dev-card-img" loading="lazy" decoding="async">
-                    <div class="dev-card-overlay">
-                      <div class="dev-card-author"><i class="fab fa-linkedin"></i> Asier Arranz</div>
-                      <h4 class="dev-card-title">NVIDIA Isaac Lab Physical AI</h4>
-                      <p class="dev-card-desc">NVIDIA Isaac Lab reinforcement learning policy trained on reBot.</p>
-                    </div>
-                  </div>
-
                 </div>
+
+                <!-- Tier: Intermediate (21) -->
+                <div class="dev-tier-group" data-tier="intermediate">
+                  <div class="dev-tier-header">
+                    <span class="dev-tier-badge dev-tier-badge--intermediate" data-i18n="diff_intermediate">Intermediate</span>
+                    <span class="dev-tier-count">21</span>
+                  </div>
+                  <div class="dev-marquee-wrapper">
+                    <div class="dev-marquee-track">
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://x.com/Apheth_DAlmeida/status/2053503164507476096', '_blank')">
+                        <img src="image/community/from_Sameer.webp" alt="Apheth D Almeida - 6 DoF Kinematic Teleop" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Apheth D Almeida</div>
+                          <h4 class="dev-card-title">6 DoF Kinematic Teleop</h4>
+                          <p class="dev-card-desc">Real-time inverse kinematics and teleoperation pipeline for reBot.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-wide" onclick="window.open('https://x.com/DhruvDiddi/status/2046605015008383284', '_blank')">
+                        <img src="image/community/from_Diddi.webp" alt="Dhruv Diddi - Autonomous Pick &amp; Place" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Dhruv Diddi</div>
+                          <h4 class="dev-card-title">Autonomous Pick &amp; Place</h4>
+                          <p class="dev-card-desc">3D vision-guided autonomous pick &amp; place manipulation demo.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://x.com/pham_blnh/status/2061994096374505710', '_blank')">
+                        <img src="image/community/from_Binh_Pham.webp" alt="Binh Pham - ROS 2 MoveIt Pipeline" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Binh Pham</div>
+                          <h4 class="dev-card-title">ROS 2 MoveIt Pipeline</h4>
+                          <p class="dev-card-desc">High-precision ROS 2 motion planning and trajectory execution.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-wide" onclick="window.open('https://github.com/lipengdong/hei-rebot-lift', '_blank')">
+                        <img src="image/community/hei-robot-lift-play.webp" alt="Li Pengdong - hei-rebot-lift System" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-github"></i> Li Pengdong</div>
+                          <h4 class="dev-card-title">hei-rebot-lift System</h4>
+                          <p class="dev-card-desc">Open-source z-axis vertical lifting platform expansion for reBot.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://www.linkedin.com/posts/activity-7484390995862781952-TX4m?utm_source=share&utm_medium=member_desktop&rcm=ACoAAE6WUL4BWkFeyUj0TJ5JlGf6IG4iRHAicUo', '_blank')">
+                        <img src="image/community/VR_with_reBot.webp" alt="Martin Kemka - VR Teleoperation Control" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-linkedin"></i> Martin Kemka</div>
+                          <h4 class="dev-card-title">VR Teleoperation Control</h4>
+                          <p class="dev-card-desc">Immersive VR headset and controller teleoperation with reBot Arm.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-wide" onclick="window.open('https://www.linkedin.com/posts/kamil-buczy%C5%84ski-102843301_seeedstudio-rebotarm-seeedprojectofthemonth-ugcPost-7485297094715461633-RV_6/?utm_source=share&utm_medium=member_desktop&rcm=ACoAAE6WUL4BWkFeyUj0TJ5JlGf6IG4iRHAicUo', '_blank')">
+                        <img src="image/community/reBot_grasp_fruit.webp" alt="Kamil Buczyński - Fruit Grasping Automation" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-linkedin"></i> Kamil Buczyński</div>
+                          <h4 class="dev-card-title">Fruit Grasping Automation</h4>
+                          <p class="dev-card-desc">Vision-assisted fruit grasping and gentle manipulation demo.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/yoshikai_man/status/2079938975398244705', '_blank')">
+                        <img src="image/community/YOR_Car.webp" alt="yoshikai_man - Mobile Base + Arm (YOR)" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> yoshikai_man</div>
+                          <h4 class="dev-card-title">Mobile Base + Arm (YOR)</h4>
+                          <p class="dev-card-desc">reBot Arm mounted on a mobile rover platform for mobile manipulation.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://x.com/Alpha10six/status/2103860758559994216', '_blank')">
+                        <img src="image/community/alpha_rover.webp" alt="alpha_rover - Alpha Rover Integration" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> alpha_rover</div>
+                          <h4 class="dev-card-title">Alpha Rover Integration</h4>
+                          <p class="dev-card-desc">Integrating reBot Arm onto an autonomous wheeled rover chassis.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/seeedstudio/status/2101965998954107303', '_blank')">
+                        <img src="image/community/box2bridge.webp" alt="box2bridge - Box2Bridge Manipulation" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> box2bridge</div>
+                          <h4 class="dev-card-title">Box2Bridge Manipulation</h4>
+                          <p class="dev-card-desc">Structured pick-and-place tabletop task pipeline with reBot.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://gxchris95.github.io/BetaGo/', '_blank')">
+                        <img src="image/community/BetaGo.webp" alt="BetaGo - BetaGo Board Game Arm" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fas fa-globe"></i> BetaGo</div>
+                          <h4 class="dev-card-title">BetaGo Board Game Arm</h4>
+                          <p class="dev-card-desc">Automated board-game playing robot arm powered by vision &amp; planning.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/thermalpastor/status/2103842737032458567', '_blank')">
+                        <img src="image/community/thermalpastor.webp" alt="H - Custom Hardware Control" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> H</div>
+                          <h4 class="dev-card-title">Custom Hardware Control</h4>
+                          <p class="dev-card-desc">Custom controller integration and precision joint tuning on reBot.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://x.com/DilumSanjaya/status/2102806161728885145', '_blank')">
+                        <img src="image/community/DilumSanjaya.webp" alt="Dilum Sanjaya - Vision &amp; Gripper Workflow" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Dilum Sanjaya</div>
+                          <h4 class="dev-card-title">Vision &amp; Gripper Workflow</h4>
+                          <p class="dev-card-desc">Camera-guided grasping and object manipulation experiment.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/pham_blnh/status/2101003855731593544', '_blank')">
+                        <img src="image/community/pham_blnh.webp" alt="Binh - ROS 2 Trajectory Tuning" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Binh</div>
+                          <h4 class="dev-card-title">ROS 2 Trajectory Tuning</h4>
+                          <p class="dev-card-desc">Follow-up ROS 2 control loop and smooth waypoint execution.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-wide" onclick="window.open('https://www.linkedin.com/posts/kamil-buczy%C5%84ski-102843301_seeedstudio-ai-agent-ugcPost-7510738285707776000-1SMQ/?utm_source=social_share_send&utm_medium=android_app&rcm=ACoAAE6WUL4BWkFeyUj0TJ5JlGf6IG4iRHAicUo', '_blank')">
+                        <img src="image/community/Kamil_Buczynski.webp" alt="Kamil Buczyński - AI Agent Arm Control" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-linkedin"></i> Kamil Buczyński</div>
+                          <h4 class="dev-card-title">AI Agent Arm Control</h4>
+                          <p class="dev-card-desc">Connecting LLM/AI agent tool-calling to real reBot Arm actions.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://www.youtube.com/watch?v=hZRDGHnXDnk', '_blank')">
+                        <img src="image/community/Kamil_Buczynski_2.webp" alt="Kamil Buczynski - YouTube Build Walkthrough" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-youtube"></i> Kamil Buczynski</div>
+                          <h4 class="dev-card-title">YouTube Build Walkthrough</h4>
+                          <p class="dev-card-desc">End-to-end software &amp; hardware integration walkthrough on YouTube.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://x.com/yoshikai_man/status/2112946345548111958', '_blank')">
+                        <img src="image/community/Yoshikai.webp" alt="yoshikai_man - Mobile Manipulation Test" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> yoshikai_man</div>
+                          <h4 class="dev-card-title">Mobile Manipulation Test</h4>
+                          <p class="dev-card-desc">Coordinated mobile robot navigation and arm task execution.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/yoshikai_man/status/2112946345548111958', '_blank')">
+                        <img src="image/community/Yoshikai_2.webp" alt="yoshikai_man - Field Teleop Iteration" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> yoshikai_man</div>
+                          <h4 class="dev-card-title">Field Teleop Iteration</h4>
+                          <p class="dev-card-desc">Improved teleoperation ergonomics on mobile reBot platform.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://x.com/Mikeintech/status/2112604823170281688', '_blank')">
+                        <img src="image/community/Mike_In_Tech.webp" alt="Mike In Tech - Custom End-Effector Test" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Mike In Tech</div>
+                          <h4 class="dev-card-title">Custom End-Effector Test</h4>
+                          <p class="dev-card-desc">Testing custom tooling and repeatability on reBot Arm.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://www.youtube.com/watch?v=274x-BDJF5o', '_blank')">
+                        <img src="image/community/WePlayRobot.webp" alt="WePlayRobot - WePlayRobot Project Demo" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-youtube"></i> WePlayRobot</div>
+                          <h4 class="dev-card-title">WePlayRobot Project Demo</h4>
+                          <p class="dev-card-desc">Interactive robotic manipulation project featured on YouTube.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://www.youtube.com/watch?v=AedP_7rSauo', '_blank')">
+                        <img src="image/community/Stefan.webp" alt="Stefan - Fin-Ray / Custom Gripper" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-youtube"></i> Stefan</div>
+                          <h4 class="dev-card-title">Fin-Ray / Custom Gripper</h4>
+                          <p class="dev-card-desc">Custom gripper integration and compliant object grasping demo.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium">
+                        <img src="image/community/from_Sameer.webp" alt="Sameer - Kinematic Control Prototype" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fas fa-robot"></i> Sameer</div>
+                          <h4 class="dev-card-title">Kinematic Control Prototype</h4>
+                          <p class="dev-card-desc">Community kinematic control and teleoperation prototype.</p>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tier: Advanced (22) -->
+                <div class="dev-tier-group" data-tier="advanced">
+                  <div class="dev-tier-header">
+                    <span class="dev-tier-badge dev-tier-badge--advanced" data-i18n="diff_advanced">Advanced</span>
+                    <span class="dev-tier-count">22</span>
+                  </div>
+                  <div class="dev-marquee-wrapper">
+                    <div class="dev-marquee-track">
+                      <div class="dev-project-card dev-card-wide" onclick="window.open('https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1778618527713', '_blank')">
+                        <img src="image/community/GEM-4.webp" alt="GEM-4 - Gemma Physical Assistance" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-kaggle"></i> GEM-4</div>
+                          <h4 class="dev-card-title">Gemma Physical Assistance</h4>
+                          <p class="dev-card-desc">Gemma Embodied 4 Physical Assistance AI agent built for reBot Arm.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/Linyan_Fu/status/2056383947341525180', '_blank')">
+                        <img src="image/community/from_Linyan.webp" alt="Linyan Fu - Sim2Real Policy Deployment" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Linyan Fu</div>
+                          <h4 class="dev-card-title">Sim2Real Policy Deployment</h4>
+                          <p class="dev-card-desc">Zero-shot Sim2Real deployment and vision-guided control on reBot Arm.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/dong1505lin', '_blank')">
+                        <img src="image/community/from_xensedyl.webp" alt="Xense YaoLin Dong - Tactile Sensing Integration" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Xense YaoLin Dong</div>
+                          <h4 class="dev-card-title">Tactile Sensing Integration</h4>
+                          <p class="dev-card-desc">Tactile sensor integration for adaptive force feedback grasping.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://www.linkedin.com/posts/asierarranz_nvidia-physicalai-isaaclab-ugcPost-7480271721942417408-YNwu/?utm_source=share&utm_medium=member_desktop&rcm=ACoAAE6WUL4BWkFeyUj0TJ5JlGf6IG4iRHAicUo', '_blank')">
+                        <img src="image/community/Groot_N1.7.webp" alt="Asier Arranz - NVIDIA Isaac Lab Physical AI" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-linkedin"></i> Asier Arranz</div>
+                          <h4 class="dev-card-title">NVIDIA Isaac Lab Physical AI</h4>
+                          <p class="dev-card-desc">NVIDIA Isaac Lab reinforcement learning policy trained on reBot.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-wide" onclick="window.open('https://www.linkedin.com/posts/doradodaniel_computervision-spatialai-sim2real-share-7474727487374184448-NhwX/?utm_source=share&utm_medium=member_desktop&rcm=ACoAAE6WUL4BWkFeyUj0TJ5JlGf6IG4iRHAicUo', '_blank')">
+                        <img src="image/community/Daniel_Dorado.webp" alt="Daniel Dorado - Spatial AI &amp; Sim2Real" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-linkedin"></i> Daniel Dorado</div>
+                          <h4 class="dev-card-title">Spatial AI &amp; Sim2Real</h4>
+                          <p class="dev-card-desc">Computer vision, spatial AI perception, and Sim2Real policy transfer.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-wide" onclick="window.open('https://x.com/natsuku_lab/status/2130840667966283959', '_blank')">
+                        <img src="image/community/natsuku_batchplan_weld.webp" alt="natsuku - 5-Arm Batchplan Welding" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> natsuku</div>
+                          <h4 class="dev-card-title">5-Arm Batchplan Welding</h4>
+                          <p class="dev-card-desc">Five reBot B601 arms tack-welding a bicycle frame with batchplan.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/NVIDIARobotics/status/2122404831226687949', '_blank')">
+                        <img src="image/community/Nvidia_Robotics.webp" alt="Nvidia Robotics - NVIDIA Physical AI Feature" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Nvidia Robotics</div>
+                          <h4 class="dev-card-title">NVIDIA Physical AI Feature</h4>
+                          <p class="dev-card-desc">Featured by NVIDIA Robotics for Isaac simulation &amp; Physical AI.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://dreamlabs.ai/playground/#sim', '_blank')">
+                        <img src="image/community/dreamlabs.webp" alt="dreamlabs - DreamLabs Sim Playground" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fas fa-globe"></i> dreamlabs</div>
+                          <h4 class="dev-card-title">DreamLabs Sim Playground</h4>
+                          <p class="dev-card-desc">Browser-accessible robotics simulation playground supporting reBot.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://www.linkedin.com/feed/update/urn:li:activity:7510701008885309440/', '_blank')">
+                        <img src="image/community/Fictionlab.webp" alt="Fictionlab - Autonomous Mobile Manipulation" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-linkedin"></i> Fictionlab</div>
+                          <h4 class="dev-card-title">Autonomous Mobile Manipulation</h4>
+                          <p class="dev-card-desc">Fictionlab mobile robotics platform paired with reBot Arm.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://x.com/raghav2956/status/2104659668375339475', '_blank')">
+                        <img src="image/community/Raghav_Kumar.webp" alt="Raghav Kumar - VLA Policy Experiment" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Raghav Kumar</div>
+                          <h4 class="dev-card-title">VLA Policy Experiment</h4>
+                          <p class="dev-card-desc">End-to-end visuomotor policy evaluation on real reBot hardware.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/dimentary/status/2104094838035820607', '_blank')">
+                        <img src="image/community/Dmytro_Hrybov.webp" alt="Dmytro Hrybov - Multi-Modal Control Pipeline" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Dmytro Hrybov</div>
+                          <h4 class="dev-card-title">Multi-Modal Control Pipeline</h4>
+                          <p class="dev-card-desc">Closed-loop perception and robotic manipulation research demo.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://x.com/aamarsbarr/status/2106242900426449204', '_blank')">
+                        <img src="image/community/Ammar.webp" alt="Ammar - Embodied AI Manipulation" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Ammar</div>
+                          <h4 class="dev-card-title">Embodied AI Manipulation</h4>
+                          <p class="dev-card-desc">Learning-based manipulation policy deployed on reBot Arm.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/KlausPetersen_X/status/2110514809318023386', '_blank')">
+                        <img src="image/community/Klaus_Petersen.webp" alt="Klaus Petersen - Precision Task Automation" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Klaus Petersen</div>
+                          <h4 class="dev-card-title">Precision Task Automation</h4>
+                          <p class="dev-card-desc">High-accuracy multi-step manipulation and control benchmark.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://x.com/KlausPetersen_X/status/2118470964187132163', '_blank')">
+                        <img src="image/community/Klaus_Petersen_2.webp" alt="Klaus Petersen - Closed-Loop Visual Servoing" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Klaus Petersen</div>
+                          <h4 class="dev-card-title">Closed-Loop Visual Servoing</h4>
+                          <p class="dev-card-desc">Iterative visual servoing and force-aware grasping refinement.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/stisov16/status/2114267861518868538', '_blank')">
+                        <img src="image/community/Amogh_Shrivastava.webp" alt="Amogh Shrivastava - Policy Generalization Study" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Amogh Shrivastava</div>
+                          <h4 class="dev-card-title">Policy Generalization Study</h4>
+                          <p class="dev-card-desc">Testing visuomotor policy generalization across varied scenes.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://www.youtube.com/watch?v=AGNG7WiC6ds', '_blank')">
+                        <img src="image/community/Zimeng_Xiong.webp" alt="Zimeng Xiong - Dexterous Manipulation Demo" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-youtube"></i> Zimeng Xiong</div>
+                          <h4 class="dev-card-title">Dexterous Manipulation Demo</h4>
+                          <p class="dev-card-desc">Research demonstration of complex robotic manipulation on YouTube.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/HaashimRehan/status/2122011746949009811', '_blank')">
+                        <img src="image/community/Haashim_Rehan.webp" alt="Haashim Rehan - VLA Real-World Rollout" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Haashim Rehan</div>
+                          <h4 class="dev-card-title">VLA Real-World Rollout</h4>
+                          <p class="dev-card-desc">Real-world policy rollout and task recovery demonstration.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://x.com/sumukhbett/status/2127431245365907894', '_blank')">
+                        <img src="image/community/sumukh.webp" alt="sumukh - Autonomous Task Execution" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> sumukh</div>
+                          <h4 class="dev-card-title">Autonomous Task Execution</h4>
+                          <p class="dev-card-desc">Vision-language-action pipeline running on reBot Arm.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-wide" onclick="window.open('https://www.linkedin.com/posts/william-notaro_alienbazaar-robotics-ar-ugcPost-7512986390771712000-7ems/', '_blank')">
+                        <img src="image/community/William_Notaro.webp" alt="William Notaro - AR-Guided Robotics Control" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-linkedin"></i> William Notaro</div>
+                          <h4 class="dev-card-title">AR-Guided Robotics Control</h4>
+                          <p class="dev-card-desc">Augmented reality spatial interface for programming reBot Arm.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/riensoup/status/2112082878591103390', '_blank')">
+                        <img src="image/community/Ryan_Campbell.webp" alt="Ryan Campbell - Sim-to-Real Research Build" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Ryan Campbell</div>
+                          <h4 class="dev-card-title">Sim-to-Real Research Build</h4>
+                          <p class="dev-card-desc">Custom simulation-to-hardware transfer pipeline on reBot.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-square" onclick="window.open('https://x.com/binghao_huang/status/2114805833796124870', '_blank')">
+                        <img src="image/community/Binghao_Huang.webp" alt="Binghao Huang - Tactile &amp; Visuomotor Policy" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Binghao Huang</div>
+                          <h4 class="dev-card-title">Tactile &amp; Visuomotor Policy</h4>
+                          <p class="dev-card-desc">Research on multi-sensory policy learning with reBot Arm.</p>
+                        </div>
+                      </div>
+
+                      <div class="dev-project-card dev-card-medium" onclick="window.open('https://x.com/praneethsamine/status/2117447732176830940', '_blank')">
+                        <img src="image/community/Praneeth_Samineni.webp" alt="Praneeth Samineni - Autonomous Manipulation Lab" class="dev-card-img" loading="lazy" decoding="async">
+                        <div class="dev-card-overlay">
+                          <div class="dev-card-author"><i class="fab fa-x-twitter"></i> Praneeth Samineni</div>
+                          <h4 class="dev-card-title">Autonomous Manipulation Lab</h4>
+                          <p class="dev-card-desc">Closed-loop manipulation policy evaluation on reBot.</p>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+                </div>
+
               </div>
 
               <!-- View All Projects Button -->
@@ -6288,12 +6698,12 @@
               </div>
 
               <div class="sensecraft-visual" id="sensecraft-visual">
-                <video class="sensecraft-step-video active" data-step="0" src="video/sensecraft/step_01.mp4?v=2" loop muted playsinline preload="auto"></video>
-                <video class="sensecraft-step-video" data-step="1" src="video/sensecraft/step_02.mp4?v=2" loop muted playsinline preload="auto"></video>
-                <video class="sensecraft-step-video" data-step="2" src="video/sensecraft/step_03.mp4?v=2" loop muted playsinline preload="auto"></video>
-                <video class="sensecraft-step-video" data-step="3" src="video/sensecraft/step_04.mp4?v=2" loop muted playsinline preload="auto"></video>
-                <video class="sensecraft-step-video" data-step="4" src="video/sensecraft/step_05.mp4?v=2" loop muted playsinline preload="auto"></video>
-                <video class="sensecraft-step-video" data-step="5" src="video/sensecraft/step_06.mp4?v=2" loop muted playsinline preload="auto"></video>
+                <video class="sensecraft-step-video active" data-step="0" src="video/sensecraft/step_01.mp4?v=2" loop muted playsinline preload="none"></video>
+                <video class="sensecraft-step-video" data-step="1" src="video/sensecraft/step_02.mp4?v=2" loop muted playsinline preload="none"></video>
+                <video class="sensecraft-step-video" data-step="2" src="video/sensecraft/step_03.mp4?v=2" loop muted playsinline preload="none"></video>
+                <video class="sensecraft-step-video" data-step="3" src="video/sensecraft/step_04.mp4?v=2" loop muted playsinline preload="none"></video>
+                <video class="sensecraft-step-video" data-step="4" src="video/sensecraft/step_05.mp4?v=2" loop muted playsinline preload="none"></video>
+                <video class="sensecraft-step-video" data-step="5" src="video/sensecraft/step_06.mp4?v=2" loop muted playsinline preload="none"></video>
               </div>
             </div>
           </div>
@@ -7088,12 +7498,12 @@
     </div>
   </footer>
 
-  <!-- Three.js Engine & Loaders (Local Engine) -->
-  <script src="js/lib/three.min.js"></script>
-  <script src="js/lib/STLLoader.js"></script>
+  <!-- Three.js Engine & Loaders (Local Engine, deferred) -->
+  <script src="js/lib/three.min.js" defer></script>
+  <script src="js/lib/STLLoader.js" defer></script>
 
-  <!-- Main JavaScript File with Cache-Buster v123 (Add Hero Learn More button with language-based Bazaar/Taobao redirect) -->
-  <script src="js/app.js?v=20261211_playback" defer></script>
+  <!-- Main JavaScript File with Cache-Buster v156 -->
+  <script src="js/app.js?v=20261216_v156" defer></script>
   <script>
 
     function toggleFaq(id) {
